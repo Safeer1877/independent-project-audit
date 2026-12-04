@@ -1,25 +1,28 @@
-# Reporting and checkable findings
+# Reporting and checkable evidence (format 1.1)
 
-Use one `REPORT.md`, one `findings.json` (schema in this directory), and optional evidence/checkpoint files. Keep reports outside the audited project unless the user explicitly approves an ignored location. Never export private code, secret values or personal data. The schema checks structure, not truth.
+The human report can be in the reply or a file. Prefer a concise decision-first summary; no mandatory filename. Include target snapshot, scope, mode, tool limitations, fix-first findings, verified strengths, workflow coverage, material claims, unknowns and stage-specific decisions. Add resource measurements only where relevant. Keep detailed logs separately. The JSON report is optional when file tools are unavailable.
 
-## REPORT.md
+## Structured report
 
-Start with scope, snapshot, audit mode, source-only/runtime status, one plain-language verdict, what is well built, what to fix first, and what was not checked. Explain what users can safely rely on today; avoid a single misleading score. Then include a compact system map and feature/workflow matrix (feature, criticality, source/runtime evidence, reliability, limitations), findings, claims ledger when requested or relevant, test/measurement results, operational cost and recovery where relevant, stage-specific readiness, and a prioritized roadmap including things to preserve. Report measured numbers with environment and workload; distinguish assumptions and estimates. Keep optional detail in evidence, not repeated prose.
+Use findings-v1.1.schema.json for new reports. The older findings.schema.json is retained for legacy shape checking only. Each finding records the invariant, causal path in evidence observations, counterevidence, impact, severity, confidence, status and acceptance test in next_step. Identity consists of a stable relative source path, symbol and invariant_key (short stable rule identifier, not changing prose); fingerprint is SHA-256 over canonical JSON of identity (see scripts/ipa.py fingerprint). Keep identity unchanged across refactors by retaining the original anchor when re-checking an earlier finding. Do not claim that a hash proves a semantic match.
 
-## Evidence and findings
+Evidence types:
+- source: relative path, snapshot exactly equal to the report snapshot, 1-based inclusive start_line/end_line, SHA-256 of the full file bytes, observation describing the causal proof.
+- runtime: artifact path relative to evidence root, SHA-256 of artifact bytes, argv array, exit_code, expected observation, actual observation, cwd_root (project/evidence) and cwd (relative directory or "."). Optional probe_path and probe_sha256 refer to an audit-owned script under evidence root. Preserve environment, preconditions and fixture details in the artifact. Do not include credentials in argv or artifacts.
 
-Use stable IDs. Each finding records kind, severity, evidence status, confidence, invariant, actual behavior/causal path, counterevidence/mitigation check, impact, references and verification/acceptance steps. Source proof includes snapshot, file, line range/symbol and relevant effective definitions. Runtime proof includes command, preconditions, expected and observed outcome, exit status and sanitized artifact path. Paths are relative to the target or output directory as explicitly identified. Link a probe when feasible; a file reference alone is not conclusive. Do not force runtime reproduction where unsafe; mark limits. Do not duplicate one root cause as several findings. Strengths and risks get the same scrutiny.
+All paths use forward slashes and no traversal, drive, symlink or absolute paths. Do not cite external paths as locally verified. A source-only report cannot claim runtime proof. A verified/refuted claim needs actual evidence, not the claim text itself. References and hashes are checkable but do not establish that the reasoning, provenance, or probe result is truthful.
 
-Worked example (fictional): F-01, high confirmed defect, runtime_verified, high confidence. An authorized user submits two refund requests for the same invoice and the total exceeds its amount. The invariant is owner-supplied; both requests and final ledger state were verified in disposable fixtures; a transaction/constraint search found no protection. Evidence: `evidence/refund-test.txt`, command and expected 10000 maximum vs observed 16000; acceptance test repeats the two requests and asserts total <= 10000. If only a missing local check was seen, label it hypothesis until the complete path is checked.
+Use unique IDs. A defect is open until re-checked. resolution="fixed" requires a prior link (run_id, fingerprint) and new source/runtime evidence showing the invariant now holds. A missing prior finding remains unverified. Use resolution="unverified" for a re-check without sufficient evidence. Keep the same identity/fingerprint for the same defect; a new identity is a new finding, not automatic proof of regression. Claims, coverage and readiness must not contradict the evidence. A ready external stage cannot coexist with an unresolved critical confirmed defect. Internal testing can be ready with explicitly disclosed defects.
 
-Claims ledger example: C-01, docs state "all retries are safe"; verdict partial, tested one operation only, evidence E-01 and untested network-loss cases. Claims never serve as implementation evidence.
+## Commands (Python 3.9+; jsonschema required for validation)
 
-## Coverage and scores
+From the repository root, run:
 
-Record discovered units and critical workflows, source/runtime coverage separately, blocked tests and reasons. Use the six evidence statuses from the skill. A source-only score is not a runtime reliability score. Prefer bands: strong (substantial relevant proof), adequate (sound evidence with gaps), fragile (material weaknesses), unsuitable (demonstrated severe failures), unknown (insufficient evidence), N/A (irrelevant). If user requests numbers, predeclare categories and weights before judging; use 9–10 strong verified, 7–8 sound with gaps, 5–6 functional with important weaknesses/uncertainty, 3–4 significant fragility, 0–2 demonstrably absent/broken. Show denominator and excluded/unrated weight, never convert unknown to zero, and withhold definitive score for critical unknowns.
+    python independent-project-audit/scripts/ipa.py validate audit/findings.json --project /path/to/snapshot --evidence audit
+    python independent-project-audit/scripts/ipa.py fingerprint src/module.py function invariant-key
+    python independent-project-audit/scripts/ipa.py diff previous.json current.json --project /path/to/current --evidence current-output
+    python independent-project-audit/scripts/ipa.py reverify previous.json
 
-Use ready / conditional / not ready / insufficient evidence for relevant usage stages. Critical security, data-integrity, safety or recovery risks prevent unconditional production approval. Distinguish technical readiness from legal/compliance certification.
+The validator is read-only, checks schema, references, byte hashes, line bounds and cross-field consistency; it never runs commands from a report. Diff checks the current report's artifacts and compares identities to the prior report (prior shape/consistency only unless separately validated against its original snapshot). It labels explicitly linked fixed results as "reported_fixed", not independently proven. Reverify prints a plan with past evidence and acceptance criteria; run only reviewed, authorized probes in an isolated environment. Never pipe the plan into a shell. Reproduce and revalidate on the new snapshot. No automated execution or security boundary is provided.
 
-## Checkpoint
-
-Write incrementally after each phase: run ID, snapshot and working-tree fingerprint, environment, mode/scope and budget, coverage IDs, evidence index, completed tasks, open hypotheses, outstanding tests, blockers and cleanup of audit-owned resources. Validate snapshot/environment on resume; invalidate affected evidence. A resumed review is not blind. In re-verify mode preserve previous IDs and report fixed / persists / regression / unverified with new evidence; don't assume unchanged files imply unchanged behavior.
+Checkpoint only for larger/interrupted work: snapshot, scope/budget, completed workflows, evidence, open questions, safe next steps. Recheck the snapshot when resuming.

@@ -109,7 +109,11 @@ print(json.dumps([stats.words, peak]))"""
         p = subprocess.Popen([PY, "-m", "tally.cli", big, "--top", "50000"], cwd=proj, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         p.stdout.readline(); p.stdout.close()  # behave like `| head -1`
         err = p.stderr.read().decode(errors="replace"); p.wait(timeout=60)
-        check("tally U3 BrokenPipe traceback", "BrokenPipeError" in err, (err.strip().splitlines() or ["<no stderr>"])[-1])
+        last = (err.strip().splitlines() or ["<no stderr>"])[-1]
+        # Windows Python can surface a closed pipe as EINVAL instead of EPIPE.
+        # Require the intentional pipe closure, nonzero exit and traceback, not any OSError.
+        closed_pipe = last.startswith("BrokenPipeError:") or (os.name == "nt" and last == "OSError: [Errno 22] Invalid argument")
+        check("tally U3 unhandled closed-pipe traceback", p.returncode != 0 and "Traceback (most recent call last)" in err and closed_pipe, last)
         t = subprocess.run([PY, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=proj, capture_output=True, text=True)
         check("tally existing tests pass", t.returncode == 0, (t.stderr.strip().splitlines() or [""])[-1])
     finally:

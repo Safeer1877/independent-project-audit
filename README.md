@@ -2,9 +2,17 @@
 
 **A software audit you can verify.** Find out whether your application really works, is secure and reliable, uses resources efficiently, and is ready for real users—especially when AI helped build it.
 
-**Experimental v1.1.0.** Free, MIT-licensed Agent Skill. Not a security certification, scanner or guarantee. It guides an AI reviewer; actual quality depends on model, tools, scope, permissions and evidence.
+**Experimental v1.2.0.** Free, MIT-licensed Agent Skill. Not a security certification, scanner or guarantee. It guides an AI reviewer; actual quality depends on model, tools, scope, permissions and evidence.
 
 ## Install
+
+With Node.js 22.20+ and the cross-agent skills CLI (documented by [skills](https://github.com/vercel-labs/skills); this invocation has not yet been tested natively):
+
+```sh
+npx skills add Safeer1877/independent-project-audit --skill independent-project-audit
+```
+
+Offline Python fallback:
 
 ```sh
 git clone https://github.com/Safeer1877/independent-project-audit.git
@@ -19,19 +27,31 @@ Open the project, then invoke `/independent-project-audit` (Claude Code) or `$in
 | Mode | Example request |
 | --- | --- |
 | Quick | Audit this project quickly. What must I fix before launch? |
-| Standard | Independently audit this project and verify critical workflows. |
+| Standard | Run a standard audit and verify critical workflows. |
 | Deep | Deep audit of reliability, security, performance and recovery, using isolated tests. |
 | Re-verify | Verify the previous findings against this new snapshot and check regressions. |
 
-Use **blind-only** for an assessment without docs or previous claims; otherwise blind discovery precedes claims verification. Set a scope or budget if needed. No automatic fixes or changes to the target project.
+Quick is now the default, with targeted escalation only within the requested scope. Use **blind-only** for an assessment without docs or previous claims; otherwise blind discovery precedes claims verification. Set a scope or budget if needed. No automatic fixes or changes to the target project.
 
 ## What you get
 
-`REPORT.md`: plain-language verdict, strongest features, fix-first list, coverage, unknowns and evidence. `findings.json`: experimental machine-readable findings, claims and readiness; `evidence/` and `CHECKPOINT.md` as needed. A confirmed defect needs conclusive source proof or a reproducible test, not a suspicious line. [Example report](examples/REPORT.md) · [Schema](independent-project-audit/references/findings.schema.json).
+A concise report in chat or a file, plus optional `findings.json` (evidence format 1.1), evidence artifacts and deep-audit checkpoints. A confirmed defect needs conclusive source proof or a reproducible test, not a suspicious line. [Example report](examples/REPORT.md) · [Current schema](independent-project-audit/references/findings-v1.1.schema.json) · [Legacy schema](independent-project-audit/references/findings.schema.json).
+
+## Check your evidence and re-check a fix
+
+The optional Python toolkit uses jsonschema. It reads files and checks report consistency; it never runs report-supplied commands.
+
+```sh
+python independent-project-audit/scripts/ipa.py validate audit/findings.json --project . --evidence audit
+python independent-project-audit/scripts/ipa.py diff old.json new.json --project . --evidence audit
+python independent-project-audit/scripts/ipa.py reverify old.json
+```
+
+Reverify creates a reviewable plan, not an automated test run. Missing findings are not fixed. Validation is not proof that an audit is factually correct. The older example report is retained as a fictional legacy example; see the format guide for new reports.
 
 ## Evidence, not hype
 
-[Benchmark and measured results](evals/README.md) include the initial Opus 5.5 comparison (two small projects, one run per condition, file-path activation). Both conditions found all five planted Ledgerly defects. The skill produced deeper testing but consumed more time and tokens. This is not evidence of better detection across models. V1.1's behavioral uplift and native activation remain unverified. The benchmark fixtures are deliberately vulnerable synthetic code; never deploy them.
+[Benchmark and measured results](evals/README.md) include the initial Opus 5.5 comparison (two small projects, one run per condition, file-path activation). Both conditions found all five planted Ledgerly defects. The skill produced deeper testing but consumed more time and tokens. This is not evidence of better detection across models. A subsequent independent Opus review compared 17 completed runs: plain 20/20, V1.0 17/20, V1.1 standard 20/20, V1.1 quick 8/8 on two fixtures. Standard cost ~1.6× plain tokens. See [independent results](evals/v1.1-review/README.md). V1.2 behavioral uplift and native activation remain unverified. The benchmark fixtures are deliberately vulnerable synthetic code; never deploy them.
 
 Run deterministic package checks (Python 3.9+, Git; JSON Schema tests require `jsonschema`):
 

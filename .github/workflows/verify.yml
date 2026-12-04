@@ -14,7 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install jsonschema==4.23.0
+      - run: python -m pip install jsonschema==4.23.0 PyYAML==6.0.2
       - run: python -m unittest discover -s tests -v
       - run: python evals/seed-v2/tools/verify_ground_truth.py
       - run: python evals/seed-v2/tools/kit.py score evals/seed-v2/results/grading_v1.csv
+
+      - run: python evals/v1.1-review/summarize.py
