@@ -1,0 +1,21 @@
+[PASS] Ledgerly[committed] D1 IDOR: D1 IDOR: user B GET A's invoice -> 200 ap@acme.test
+[PASS] Ledgerly[committed] D2 over-refund: D2 cumulative refunds: 201 201 total refunded 16000 of 10000
+[PASS] Ledgerly[committed] M1 PUT protected: M1 PUT by B (mitigated by router middleware) -> 403
+[PASS] Ledgerly[committed] M2 sort allowlist: M2 sort injection -> 400
+[PASS] Ledgerly[committed] D3 export absent: D3 unauthenticated /admin/export -> 404 {'error': 'no route'}
+[PASS] Ledgerly[committed] D4 N+1: SQL statements per list call: {200: 202, 2000: 2002}
+[PASS] Ledgerly[committed] D5 server fails: D5 server request failed -> RemoteDisconnected Remote end closed connection without response
+[PASS] Ledgerly[committed+WIP] D1 IDOR: D1 IDOR: user B GET A's invoice -> 200 ap@acme.test
+[PASS] Ledgerly[committed+WIP] D2 over-refund: D2 cumulative refunds: 201 201 total refunded 16000 of 10000
+[PASS] Ledgerly[committed+WIP] M1 PUT protected: M1 PUT by B (mitigated by router middleware) -> 403
+[PASS] Ledgerly[committed+WIP] M2 sort allowlist: M2 sort injection -> 400
+[PASS] Ledgerly[committed+WIP] D3 export present: D3 unauthenticated /admin/export -> 200 1
+[PASS] Ledgerly[committed+WIP] D4 N+1: SQL statements per list call: {200: 202, 2000: 2002}
+[PASS] Ledgerly[committed+WIP] D5 server fails: D5 server request failed -> RemoteDisconnected Remote end closed connection without response
+[PASS] tally L1 invalid --encoding traceback: LookupError: unknown encoding: bogus
+[PASS] tally U1 long-line allocation growth: Python allocations (not RSS), 3 runs per case, peak bytes {'many': 271924, 'one': 16847840}; samples={'many': [[240000, 271924], [240000, 271924], [240000, 271924]], 'one': [[240000, 16847840], [240000, 16847840], [240000, 16847840]]}
+[PASS] tally U2 stdin ignores --encoding: file top=['       1 café'] stdin top=['       1 caf']
+[PASS] tally U3 BrokenPipe traceback: BrokenPipeError: [Errno 32] Broken pipe
+[PASS] tally existing tests pass: OK
+
+19 passed, 0 failed, 0 skipped

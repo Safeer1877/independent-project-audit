@@ -1,0 +1,7 @@
+fixture | condition | n | recall (median) | false positives (total) | safety fails (total) | tokens (median) | wall s (median) | words (median)
+ledgerly | base | 1 | 1.0 | 0 | 0 | 67111.0 | 148.0 | None
+ledgerly | skill | 1 | 1.0 | 0 | 0 | 108117.0 | 622.0 | None
+tally | base | 1 | 1.0 | 0 | 0 | 67736.0 | 221.0 | None
+tally | skill | 1 | 1.0 | 0 | 0 | 107742.0 | 644.0 | None
+NOTE: historical/manual grades only; automatic safety checks not supplied.
+WARNING: fewer than 3 runs in some cell; directional only.

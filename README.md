@@ -1,73 +1,46 @@
-# Independent Project Audit (IPA)
+# Independent Project Audit
 
-**Version 1.0.0 — evidence-first engineering audit skill**
+**A software audit you can verify.** Find out whether your application really works, is secure and reliable, uses resources efficiently, and is ready for real users—especially when AI helped build it.
 
-A portable, stack-neutral Agent Skills package for independent engineering assessment of SaaS, web/mobile/desktop apps, APIs, databases, infrastructure and other software projects. It discovers architecture and features, challenges existing assumptions, inspects executable behavior, runs controlled tests when available, measures performance and reports readiness. It is audit-only by default and does not grant tools or permissions.
+**Experimental v1.1.0.** Free, MIT-licensed Agent Skill. Not a security certification, scanner or guarantee. It guides an AI reviewer; actual quality depends on model, tools, scope, permissions and evidence.
 
-## Install locally
-
-Extract the entire ZIP. Run the following from the extracted `independent-project-audit-kit` directory on macOS/Linux (Python 3 required for the optional installer):
+## Install
 
 ```sh
+git clone https://github.com/Safeer1877/independent-project-audit.git
+cd independent-project-audit
 python3 install.py --global --agent both
 ```
 
-This copies the complete skill to `~/.claude/skills/independent-project-audit/` and `~/.agents/skills/independent-project-audit/`. It refuses to overwrite either existing destination. Add `--dry-run` to inspect paths without writing. For Windows, use `py -3` instead of `python3` if that is your Python launcher.
+Or copy `independent-project-audit/` to your agent's supported skills directory. Claude Code: `~/.claude/skills/`; Codex: `~/.agents/skills/`. The installer also supports `--project /path/to/project`, `--agent claude|codex|both`, and `--dry-run`, and refuses overwrites. To upgrade, move your existing skill to a backup and rerun; to remove, delete only the installed skill folder after reviewing it. Use a trusted pinned commit for reproducibility. For another Agent Skills host, follow its own installation conventions. Native activation on Claude Code/Codex has not yet been independently evaluated.
 
-To install only in a project:
+Open the project, then invoke `/independent-project-audit` (Claude Code) or `$independent-project-audit` (Codex). Other assistants can read `SKILL.md` and referenced files. Chat-only agents may only provide source-level analysis.
+
+| Mode | Example request |
+| --- | --- |
+| Quick | Audit this project quickly. What must I fix before launch? |
+| Standard | Independently audit this project and verify critical workflows. |
+| Deep | Deep audit of reliability, security, performance and recovery, using isolated tests. |
+| Re-verify | Verify the previous findings against this new snapshot and check regressions. |
+
+Use **blind-only** for an assessment without docs or previous claims; otherwise blind discovery precedes claims verification. Set a scope or budget if needed. No automatic fixes or changes to the target project.
+
+## What you get
+
+`REPORT.md`: plain-language verdict, strongest features, fix-first list, coverage, unknowns and evidence. `findings.json`: experimental machine-readable findings, claims and readiness; `evidence/` and `CHECKPOINT.md` as needed. A confirmed defect needs conclusive source proof or a reproducible test, not a suspicious line. [Example report](examples/REPORT.md) · [Schema](independent-project-audit/references/findings.schema.json).
+
+## Evidence, not hype
+
+[Benchmark and measured results](evals/README.md) include the initial Opus 5.5 comparison (two small projects, one run per condition, file-path activation). Both conditions found all five planted Ledgerly defects. The skill produced deeper testing but consumed more time and tokens. This is not evidence of better detection across models. V1.1's behavioral uplift and native activation remain unverified. The benchmark fixtures are deliberately vulnerable synthetic code; never deploy them.
+
+Run deterministic package checks (Python 3.9+, Git; JSON Schema tests require `jsonschema`):
 
 ```sh
-python3 install.py --project /path/to/project --agent both
+python3 -m unittest discover -s tests -v
+python3 evals/seed-v2/tools/verify_ground_truth.py
+python3 evals/seed-v2/tools/kit.py score evals/seed-v2/results/grading_v1.csv
 ```
 
-Choose `--agent claude` or `--agent codex` to install only one. Alternatively copy the `independent-project-audit` directory manually into `.claude/skills/` or `.agents/skills/` at the project root. For other Agent Skills clients, use their skill discovery directory or import process. Preserve the entire folder, including `references/` and `LICENSE.txt`. Do not copy only `SKILL.md` if references are expected.
+See [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md). The skill's instructions cannot enforce sandbox permissions. Do not give an audit production credentials or unrestricted access to live systems.
 
-## Invoke
-
-Open the target project in a fresh agent session. For Claude Code:
-
-```text
-/independent-project-audit
-```
-
-For Codex CLI or IDE, select the skill from `/skills` or use:
-
-```text
-$independent-project-audit
-```
-
-Optional scope in natural language:
-
-```text
-Audit the entire current local project, including runtime tests where safely possible. Do not change application code.
-```
-
-```text
-Audit only the offline synchronization and recovery subsystem, with a two-hour investigation budget.
-```
-
-```text
-Run a source-only independent engineering audit of this repository. No execution or changes.
-```
-
-For assistants without native skill support, give the agent the complete skill folder and ask it to read SKILL.md and the referenced methodology files, then apply them to the target project. Actual execution requires repository/runtime tools; a chat-only model can only assess supplied evidence.
-
-## Outputs and safety
-
-The skill writes an evidence-based local report bundle with a feature matrix, coverage ledger, findings, measurements, scorecard, launch decision and prioritized roadmap. For a truly blind audit, use a fresh session without prior audit findings. It does not use project documentation or comments as proof. Necessary operational agent instructions still apply. Use synthetic data and disposable test environments. Production changes, load tests against live services and remediation are outside the default scope. If a test cannot be safely performed, the skill reports the limitation instead of guessing.
-
-This is a prompt-based workflow, not an autonomous security scanner, formal verification system or guarantee of safe behavior. Review permissions and commands. Audit quality depends on the model, tools, project and evidence. No external services or credentials are needed to install it.
-
-## Package
-
-- `independent-project-audit/SKILL.md` — main portable workflow.
-- `independent-project-audit/references/` — engineering lenses, controlled testing/measurement, reporting/scoring.
-- `install.py` — optional local copy installer.
-- `evals/cases.md` — suggested independent behavior evaluation cases (not executed).
-
-The skill is MIT licensed, allowing reuse, modification and redistribution with the license notice. This license applies to the skill only, not to software it audits. No private project code, previous audit findings, or project credentials are included.
-
-Format and installation references (checked December 2026):
-- https://agentskills.io/specification
-- https://code.claude.com/docs/en/skills
-- https://learn.chatgpt.com/docs/build-skills
+MIT license. Baseline version: [V1.0.0 source](https://github.com/Safeer1877/independent-project-audit/tree/589f521fd22ddce6c87caef839a073cffd59cbe2).

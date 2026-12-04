@@ -1,0 +1,6 @@
+interface:
+  display_name: "Independent Project Audit"
+  short_description: "Evidence-first software engineering audit"
+  default_prompt: "Independently audit this project and report what is verified, what fails, and what remains unknown."
+policy:
+  allow_implicit_invocation: false
