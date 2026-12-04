@@ -206,7 +206,14 @@ class EvidenceChecks(unittest.TestCase):
         current["run_id"] = "second"
         f = current["findings"][0]
         f.update(resolution="fixed", prior={"run_id": "first", "fingerprint": f["fingerprint"]})
-        f["evidence"][1].update(observation="reported invariant now holds", expected="at most 10000")
+        current["snapshot"] = "commit-b"
+        repaired_source = b"def refund():\n    return 10000\n"
+        repaired_output = b"observed=10000; expected<=10000\n"
+        (self.project / "refund.py").write_bytes(repaired_source)
+        (self.evidence / "probe.txt").write_bytes(repaired_output)
+        f["evidence"][0].update(snapshot=current["snapshot"], sha256=hashlib.sha256(repaired_source).hexdigest(), observation="cap now enforced")
+        f["evidence"][1].update(sha256=hashlib.sha256(repaired_output).hexdigest(), observation="10000 observed", expected="at most 10000", exit_code=0)
+        current["claims"][0].update(verdict="verified", evidence=[copy.deepcopy(f["evidence"][0])])
         current["verdicts"][0].update(status="ready", blocker_ids=[])
         self.assertEqual(self.check(current), [])
         self.assertEqual(ipa.compare(self.report, current)[0]["status"], "reported_fixed")
@@ -214,6 +221,24 @@ class EvidenceChecks(unittest.TestCase):
         third["run_id"] = "third"
         third["findings"][0]["prior"] = {"run_id": "second", "fingerprint": f["fingerprint"]}
         self.assertEqual(ipa.compare(current, third)[0]["status"], "reported_regression")
+
+    def test_unchanged_artifact_not_fixed(self):
+        current = copy.deepcopy(self.report)
+        current["run_id"] = "second"
+        f = current["findings"][0]
+        f.update(resolution="fixed", prior={"run_id": "first", "fingerprint": f["fingerprint"]})
+        self.assertEqual(ipa.compare(self.report, current)[0]["status"], "unverified")
+
+    def test_critical_unknown_blocks_external_ready(self):
+        self.report["findings"][0].update(kind="risk", status="unverified", resolution="unverified", evidence=[])
+        self.report["verdicts"][0].update(status="ready", blocker_ids=[])
+        self.assertTrue(self.check())
+
+    def test_non_json_constant_rejected(self):
+        p = self.evidence / "invalid.json"
+        p.write_text('{"value":NaN}', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            ipa.load(p)
 
     def test_unlinked_fix_rejected(self):
         self.report["findings"][0]["resolution"] = "fixed"

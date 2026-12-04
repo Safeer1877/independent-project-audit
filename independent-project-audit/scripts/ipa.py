@@ -146,10 +146,10 @@ def validate(report, project=None, evidence=None, check_files=True):
             if not report["coverage"]:
                 errors.append("ready verdict without coverage")
             if v["stage"] != "internal" and any(
-                f["kind"] == "confirmed_defect" and f["severity"] == "critical" and f["resolution"] != "fixed"
+                f["kind"] in ("confirmed_defect", "risk") and f["severity"] == "critical" and f["resolution"] != "fixed"
                 for f in findings
             ):
-                errors.append("external ready verdict with unresolved critical defect")
+                errors.append("external ready verdict with unresolved critical defect or risk")
     return errors
 
 
@@ -168,7 +168,10 @@ def compare(previous, current):
         elif b is None or not linked or b["resolution"] == "unverified":
             status = "unverified"
         elif b["resolution"] == "fixed" and b["kind"] == "confirmed_defect":
-            status = "reported_fixed"
+            # A changed observation with unchanged artifact bytes is not fresh evidence.
+            old_hashes = {e["sha256"] for e in a["evidence"]}
+            fresh = any(e["sha256"] not in old_hashes for e in b["evidence"])
+            status = "reported_fixed" if a["kind"] == "confirmed_defect" and fresh else "unverified"
         elif b["kind"] == "confirmed_defect" and b["resolution"] == "open":
             status = "reported_regression" if a["resolution"] == "fixed" else "reported_persists"
         else:
@@ -197,7 +200,9 @@ def load(path):
                 raise ValueError("duplicate JSON object key")
             result[key] = value
         return result
-    return json.loads(raw, object_pairs_hook=unique)
+    def reject_constant(value):
+        raise ValueError("non-JSON numeric constant")
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
 
 
 def main(argv=None):

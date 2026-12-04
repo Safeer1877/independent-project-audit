@@ -1,5 +1,7 @@
 # Benchmark: evidence, not promises
 
+Historical v1.1 package logs and source-manifest.json refer to commit d0ea0cb733a94a33246296d2184fa35746e29b87, not the current tree. See [independent V1.1 review results](v1.1-review/README.md) for the additional model experiment and GitHub Actions for current cross-platform verification.
+
 ## Historical model experiment (Opus 5.5, V1.0.0)
 
 The supplied independent review (Dec 4, 2026) ran one audit per condition per fixture. Original manual grades are retained in [grading_v1.csv](seed-v2/results/grading_v1.csv); [scorer output](evidence/historical-score.txt) can be reproduced. These are reported historical measurements, not a new model run.
